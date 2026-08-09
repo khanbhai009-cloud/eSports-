@@ -1,0 +1,64 @@
+name: Build Android APKs
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build ${{ matrix.variant.apk_name }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant:
+          - { name: "admin", folder: "admin", config: "cap.admin.json", apk_name: "Admin-App" }
+          - { name: "user", folder: "user", config: "cap.user.json", apk_name: "User-App" }
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17 Zulu
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Web App
+        working-directory: ./${{ matrix.variant.folder }}
+        run: |
+          npm install
+          npm run build
+
+      - name: Setup Capacitor
+        run: npm install
+
+      - name: Apply Config
+        run: cp ${{ matrix.variant.config }} capacitor.config.json
+
+      - name: Generate Native Code
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: ./android
+        run: |
+          chmod +x gradlew
+          bash gradlew assembleDebug
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.variant.apk_name }}
+          path: android/app/build/outputs/apk/debug/*.apk

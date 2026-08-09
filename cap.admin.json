@@ -1,0 +1,6 @@
+{
+  "appId": "com.tournament.admin",
+  "appName": "Tournament Admin",
+  "webDir": "admin/out",
+  "bundledWebRuntime": false
+}

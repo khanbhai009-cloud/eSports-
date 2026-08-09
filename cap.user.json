@@ -1,0 +1,6 @@
+{
+  "appId": "com.tournament.user",
+  "appName": "Tournament App",
+  "webDir": "user/out",
+  "bundledWebRuntime": false
+}
