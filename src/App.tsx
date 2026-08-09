@@ -11,6 +11,7 @@ import Home from './components/Home';
 import MyMatches from './components/MyMatches';
 import Wallet from './components/Wallet';
 import Profile from './components/Profile';
+import AdminApp from './admin/AdminApp';
 import { db } from './lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 
@@ -73,6 +74,14 @@ function AppContent() {
 
   if (!user || !profile) {
     return <Auth />;
+  }
+  
+  if (profile.banned) {
+    return <div className="min-h-screen bg-[var(--color-bg-creamy)] flex items-center justify-center text-red-500 font-semibold p-6 text-center">Your account has been banned.</div>;
+  }
+
+  if (user.email === 'admin123@gmail.com') {
+    return <AdminApp />;
   }
 
   return (

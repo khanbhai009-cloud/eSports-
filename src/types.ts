@@ -4,6 +4,7 @@ export interface UserProfile {
   fcmToken?: string;
   walletBalance: number;
   referralCode?: string;
+  banned?: boolean;
 }
 
 export interface Tournament {
@@ -23,6 +24,7 @@ export interface Tournament {
   firstPlace?: string;
   secondPlace?: string;
   thirdPlace?: string;
+  matchStartTime?: number;
 }
 
 export interface MatchPlayer {
@@ -37,12 +39,15 @@ export interface Transaction {
   id: string;
   userId: string;
   amount: number;
-  type: 'deposit' | 'withdraw' | 'fee';
+  type: 'deposit' | 'withdraw' | 'fee' | 'prize';
   timestamp: number;
   upiId?: string;
+  status?: 'pending' | 'approved' | 'rejected' | 'completed';
 }
 
 export interface Branding {
   logoUrl: string;
   announcement?: string;
+  appName?: string;
+  bannerUrl?: string;
 }
