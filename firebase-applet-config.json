@@ -1,12 +1,8 @@
 {
-  "projectId": "canvas-goal-m6shk",
-  "appId": "1:777342177874:web:59d6b2d7c3a8fc1353858b",
-  "apiKey": "AIzaSyCgZRttUiBXODahtTInbNly825gSIyjlvE",
-  "authDomain": "canvas-goal-m6shk.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-72dc4d55-3485-4bd3-b413-715e4f8de248",
-  "storageBucket": "canvas-goal-m6shk.firebasestorage.app",
-  "messagingSenderId": "777342177874",
-  "measurementId": "",
-  "oAuthClientId": "777342177874-sgu0a83smtdvr7fdgpkck07b96227tok.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
-}
+  apiKey: "AIzaSyBfvSnpDG8eqOfxs0heBTEuxqSDtPvAP8M",
+  authDomain: "tournament-c1c5d.firebaseapp.com",
+  projectId: "tournament-c1c5d",
+  storageBucket: "tournament-c1c5d.firebasestorage.app",
+  messagingSenderId: "303509491796",
+  appId: "1:303509491796:web:c66495a1f94f006f439dc1"
+};
