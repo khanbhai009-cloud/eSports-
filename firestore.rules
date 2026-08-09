@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+
+    // Validation
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'username', 'walletBalance']) &&
+             data.email is string && data.email.size() <= 100 &&
+             data.username is string && data.username.size() <= 50 &&
+             data.walletBalance is number &&
+             (data.keys().hasAny(['fcmToken']) ? (data.fcmToken is string && data.fcmToken.size() <= 500) : true) &&
+             (data.keys().hasAny(['referralCode']) ? (data.referralCode is string && data.referralCode.size() <= 20) : true);
+    }
+    
+    function isValidTournament(data) {
+      return data.keys().hasAll(['gameName', 'entryFee', 'maxPlayers', 'joinedCount', 'status']) &&
+             data.gameName is string && data.gameName.size() <= 50 &&
+             data.entryFee is number &&
+             data.maxPlayers is number &&
+             data.joinedCount is number &&
+             data.status in ['upcoming', 'playing', 'ended'];
+    }
+    
+    function isValidMatchPlayer(data) {
+      return data.keys().hasAll(['userId', 'username', 'gameUid']) &&
+             data.userId is string && data.userId.size() <= 100 &&
+             data.username is string && data.username.size() <= 50 &&
+             data.gameUid is string && data.gameUid.size() <= 50 &&
+             (data.keys().hasAny(['avatarUrl']) ? (data.avatarUrl is string && data.avatarUrl.size() <= 500) : true);
+    }
+    
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'amount', 'type', 'timestamp']) &&
+             data.userId is string && data.userId.size() <= 100 &&
+             data.amount is number &&
+             data.type in ['deposit', 'withdraw', 'fee'] &&
+             data.timestamp is number &&
+             (data.keys().hasAny(['upiId']) ? (data.upiId is string && data.upiId.size() <= 100) : true);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId);
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming());
+      allow update: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming());
+    }
+
+    match /tournaments/{tournamentId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow update: if isSignedIn(); // allow all users to update for joining in prototype
+      allow create: if isSignedIn(); // allow all users to create for demo
+      
+      match /players/{playerId} {
+        allow list, get: if isSignedIn();
+        allow create: if isSignedIn() && isValidMatchPlayer(incoming()) && incoming().userId == request.auth.uid;
+      }
+    }
+
+    match /transactions/{transactionId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && isValidTransaction(incoming());
+    }
+
+    match /branding/app {
+      allow get, list: if true;
+    }
+  }
+}

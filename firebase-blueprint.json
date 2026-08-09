@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with fcmToken and wallet balance",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 50 },
+        "fcmToken": { "type": "string", "maxLength": 500 },
+        "walletBalance": { "type": "number" },
+        "referralCode": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["email", "username", "walletBalance"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Esports tournament",
+      "type": "object",
+      "properties": {
+        "gameName": { "type": "string", "maxLength": 50 },
+        "gameLogo": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "maxLength": 20 },
+        "entryFee": { "type": "number" },
+        "prizePool": { "type": "string", "maxLength": 50 },
+        "maxPlayers": { "type": "number" },
+        "joinedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["upcoming", "playing", "ended"] },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "unlockTimestamp": { "type": "number" },
+        "roomId": { "type": "string", "maxLength": 50 },
+        "roomPassword": { "type": "string", "maxLength": 50 },
+        "firstPlace": { "type": "string", "maxLength": 50 },
+        "secondPlace": { "type": "string", "maxLength": 50 },
+        "thirdPlace": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["gameName", "entryFee", "maxPlayers", "joinedCount", "status"]
+    },
+    "MatchPlayer": {
+      "title": "Match Player",
+      "description": "Player joined in a tournament",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 50 },
+        "gameUid": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["userId", "username", "gameUid"]
+    },
+    "Transaction": {
+      "title": "Wallet Transaction",
+      "description": "Wallet addition or withdrawal",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["deposit", "withdraw", "fee"] },
+        "timestamp": { "type": "number" },
+        "upiId": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["userId", "amount", "type", "timestamp"]
+    },
+    "Branding": {
+      "title": "Branding Config",
+      "description": "Dynamic app branding configuration",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "announcement": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["logoUrl"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profiles"
+    },
+    "tournaments/{tournamentId}": {
+      "schema": "Tournament",
+      "description": "Stores all tournaments"
+    },
+    "tournaments/{tournamentId}/players/{playerId}": {
+      "schema": "MatchPlayer",
+      "description": "Players joined in a specific tournament"
+    },
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Wallet transactions"
+    },
+    "branding/app": {
+      "schema": "Branding",
+      "description": "App branding configuration"
+    }
+  }
+}
